@@ -1,0 +1,333 @@
+export const SITE_CONFIG = {
+  name: 'UDAY',
+  tagline: 'Capturing timeless love stories.',
+  description: 'Premium cinematic photography for weddings, engagements, portraits, and events.',
+  email: 'hello@udayphotography.com',
+  phone: '+1 (555) 123-4567',
+  address: '1234 Studio Avenue, Richmond, Virginia 23220',
+  instagram: 'https://instagram.com/udayphotography',
+  facebook: 'https://facebook.com/udayphotography',
+  pinterest: 'https://pinterest.com/udayphotography',
+  youtube: 'https://youtube.com/@udayphotography',
+};
+
+export const NAV_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'Portfolio', href: '/portfolio' },
+  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
+];
+
+export const PORTFOLIO_CATEGORIES = [
+  'All',
+  'Weddings',
+  'Engagement',
+  'Portrait',
+  'Fashion',
+  'Commercial',
+  'Travel',
+] as const;
+
+export const SERVICES = [
+  {
+    id: 'wedding',
+    title: 'Wedding Photography',
+    description: 'Your love story deserves to be told with cinematic elegance. Every stolen glance, every tear of joy — preserved forever.',
+    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80',
+    startingPrice: 2500,
+  },
+  {
+    id: 'engagement',
+    title: 'Engagement Shoots',
+    description: 'Celebrate the beginning of your forever with a session that captures the raw emotion and excitement of this beautiful chapter.',
+    image: 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=800&q=80',
+    startingPrice: 800,
+  },
+  {
+    id: 'portrait',
+    title: 'Portrait Photography',
+    description: 'Reveal the authentic you. Our portrait sessions are designed to capture your essence in its most powerful and vulnerable form.',
+    image: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&q=80',
+    startingPrice: 500,
+  },
+  {
+    id: 'event',
+    title: 'Event Photography',
+    description: 'From corporate galas to milestone celebrations, we document the energy, connections, and unforgettable moments.',
+    image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80',
+    startingPrice: 1200,
+  },
+  {
+    id: 'commercial',
+    title: 'Commercial Photography',
+    description: 'Elevate your brand with imagery that speaks volumes. We create visual stories that resonate with your audience.',
+    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800&q=80',
+    startingPrice: 1500,
+  },
+];
+
+export const PACKAGES = [
+  {
+    name: 'Silver',
+    service: 'Wedding Photography',
+    price: 2500,
+    features: [
+      '6 hours coverage',
+      '1 photographer',
+      '400+ edited photos',
+      'Online gallery delivery',
+      'Engagement mini-session',
+    ],
+    popular: false,
+  },
+  {
+    name: 'Gold',
+    service: 'Wedding Photography',
+    price: 4500,
+    features: [
+      '8 hours coverage',
+      '2 photographers',
+      '800+ edited photos',
+      'Online gallery delivery',
+      'Highlight video',
+      'Engagement session',
+      'Premium album (30 pages)',
+    ],
+    popular: true,
+  },
+  {
+    name: 'Platinum',
+    service: 'Wedding Photography',
+    price: 7000,
+    features: [
+      '12 hours coverage',
+      '2 photographers + assistant',
+      '1200+ edited photos',
+      'Online gallery delivery',
+      'Cinematic highlight film',
+      'Full engagement session',
+      'Luxury album (50 pages)',
+      'Canvas wall art (24x36)',
+      'Same-day photo preview',
+    ],
+    popular: false,
+  },
+  {
+    name: 'Essential',
+    service: 'Portrait Photography',
+    price: 500,
+    features: [
+      '1 hour session',
+      '1 location',
+      '30+ edited photos',
+      'Online gallery delivery',
+    ],
+    popular: false,
+  },
+  {
+    name: 'Premium',
+    service: 'Portrait Photography',
+    price: 900,
+    features: [
+      '2 hour session',
+      '2 locations',
+      '60+ edited photos',
+      'Online gallery delivery',
+      'Professional hair & makeup',
+      '5 fine art prints',
+    ],
+    popular: true,
+  },
+  {
+    name: 'Classic',
+    service: 'Engagement Shoots',
+    price: 800,
+    features: [
+      '1.5 hour session',
+      '1 location',
+      '50+ edited photos',
+      'Online gallery delivery',
+      'Save-the-date designs',
+    ],
+    popular: false,
+  },
+  {
+    name: 'Signature',
+    service: 'Engagement Shoots',
+    price: 1400,
+    features: [
+      '3 hour session',
+      '2 locations',
+      '100+ edited photos',
+      'Online gallery delivery',
+      'Save-the-date designs',
+      'Outfit change',
+      'Fine art prints (10)',
+    ],
+    popular: true,
+  },
+];
+
+export const TESTIMONIALS = [
+  {
+    name: 'Sarah & Michael',
+    role: 'Wedding Couple',
+    content: 'Uday captured our wedding day with such artistry and emotion. Every photo tells a story we\'ll cherish forever. The images brought tears to our eyes — they were more beautiful than we could have ever imagined.',
+    image: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=200&q=80',
+    rating: 5,
+  },
+  {
+    name: 'Jessica Thompson',
+    role: 'Engagement Session',
+    content: 'Working with Uday was an absolute dream. He made us feel so comfortable and natural in front of the camera. The photos turned out stunning — we couldn\'t stop smiling looking through them.',
+    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80',
+    rating: 5,
+  },
+  {
+    name: 'David & Emma',
+    role: 'Wedding Couple',
+    content: 'From the first meeting to the final delivery, the experience was exceptional. Uday has a rare gift for finding beauty in genuine moments. Our wedding album is a masterpiece.',
+    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80',
+    rating: 5,
+  },
+  {
+    name: 'Priya Sharma',
+    role: 'Portrait Session',
+    content: 'I\'ve never felt so confident and beautiful in photos before. Uday\'s direction was subtle yet powerful. He captures not just how you look, but how you feel. Truly an artist.',
+    image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80',
+    rating: 5,
+  },
+  {
+    name: 'Robert & Lisa Chen',
+    role: 'Wedding Couple',
+    content: 'We flew Uday in for our destination wedding and it was worth every penny. His work is on another level. The cinematic quality of our photos left our guests in awe.',
+    image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&q=80',
+    rating: 5,
+  },
+];
+
+export const PORTFOLIO_IMAGES = [
+  { src: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80', alt: 'Wedding ceremony', category: 'Weddings', width: 800, height: 1200 },
+  { src: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=800&q=80', alt: 'Bride portrait', category: 'Weddings', width: 800, height: 600 },
+  { src: 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=800&q=80', alt: 'Engagement couple', category: 'Engagement', width: 800, height: 1000 },
+  { src: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&q=80', alt: 'Portrait beauty', category: 'Portrait', width: 800, height: 1200 },
+  { src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&q=80', alt: 'Wedding dance', category: 'Weddings', width: 800, height: 600 },
+  { src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&q=80', alt: 'Wedding rings', category: 'Weddings', width: 800, height: 800 },
+  { src: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&q=80', alt: 'Fashion portrait', category: 'Fashion', width: 800, height: 1200 },
+  { src: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=800&q=80', alt: 'Fashion editorial', category: 'Fashion', width: 800, height: 600 },
+  { src: 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800&q=80', alt: 'Commercial product', category: 'Commercial', width: 800, height: 800 },
+  { src: 'https://images.unsplash.com/photo-1502635385003-ee1e6a1a742d?w=800&q=80', alt: 'Travel landscape', category: 'Travel', width: 800, height: 600 },
+  { src: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=800&q=80', alt: 'Engagement session', category: 'Engagement', width: 800, height: 1000 },
+  { src: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800&q=80', alt: 'Portrait headshot', category: 'Portrait', width: 800, height: 1200 },
+  { src: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=800&q=80', alt: 'Wedding couple outdoor', category: 'Weddings', width: 800, height: 600 },
+  { src: 'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?w=800&q=80', alt: 'Travel adventure', category: 'Travel', width: 800, height: 800 },
+  { src: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80', alt: 'Fashion street', category: 'Fashion', width: 800, height: 1200 },
+  { src: 'https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=800&q=80', alt: 'Commercial branding', category: 'Commercial', width: 800, height: 600 },
+  { src: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=800&q=80', alt: 'Couple sunset', category: 'Engagement', width: 800, height: 1000 },
+  { src: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&q=80', alt: 'Portrait natural light', category: 'Portrait', width: 800, height: 1200 },
+];
+
+export const BLOG_POSTS = [
+  {
+    slug: 'best-wedding-venues-virginia',
+    title: 'Best Wedding Venues in Virginia',
+    excerpt: 'Discover the most stunning and romantic wedding venues across Virginia, from historic estates to modern industrial spaces.',
+    image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=800&q=80',
+    date: '2026-02-15',
+    category: 'Wedding Planning',
+    tags: ['weddings', 'venues', 'virginia'],
+    readTime: '8 min read',
+    content: `Virginia is home to some of the most breathtaking wedding venues in the country. From the rolling hills of the Blue Ridge Mountains to the historic charm of Richmond, there's a perfect setting for every couple's dream day.\n\n## 1. The Estate at River Run\n\nNestled along the James River, this estate offers panoramic views, a grand ballroom, and acres of manicured gardens perfect for outdoor ceremonies.\n\n## 2. Pippin Hill Farm & Vineyards\n\nLocated in the heart of Virginia wine country, Pippin Hill combines rustic elegance with stunning mountain views. The venue offers both indoor and outdoor spaces.\n\n## 3. The Historic Post Office\n\nFor couples seeking an urban-chic vibe, this beautifully restored post office in downtown Richmond offers soaring ceilings, original marble floors, and industrial-meets-elegant decor.\n\n## 4. Mount Ida Farm\n\nA 600-acre working farm with panoramic Blue Ridge views. The venue features a modern barn, a lakeside ceremony site, and luxurious bridal suites.\n\n## Tips for Choosing Your Venue\n\n- Visit during the season of your wedding\n- Ask about backup plans for weather\n- Consider your guest count carefully\n- Don't forget about parking and accessibility`,
+  },
+  {
+    slug: 'prepare-engagement-shoot',
+    title: 'How to Prepare for an Engagement Shoot',
+    excerpt: 'Everything you need to know to feel confident, look amazing, and get the most out of your engagement photography session.',
+    image: 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=800&q=80',
+    date: '2026-01-28',
+    category: 'Tips & Guides',
+    tags: ['engagement', 'photography tips', 'preparation'],
+    readTime: '6 min read',
+    content: `Your engagement session is one of the most exciting milestones on the journey to your wedding day. Here's how to make the most of it.\n\n## Choose Your Outfits Wisely\n\nSelect outfits that make you feel confident and beautiful. Coordinate colors without matching exactly. Solid colors and timeless styles photograph best.\n\n## Location Matters\n\nThink about places that are meaningful to your relationship — where you had your first date, your favorite park, or a spot that reflects your personality as a couple.\n\n## Timing Is Everything\n\nThe golden hour (the hour before sunset) provides the most flattering, romantic lighting. Schedule your session accordingly.\n\n## Relax and Be Yourselves\n\nThe best engagement photos capture genuine connection. Don't worry about posing perfectly — focus on each other and let the photographer guide you.\n\n## What to Bring\n\n- A change of outfit\n- Touch-up makeup\n- Comfortable shoes for walking\n- Props that tell your story (a meaningful book, your pet, etc.)`,
+  },
+  {
+    slug: 'top-photography-poses-couples',
+    title: 'Top Photography Poses for Couples',
+    excerpt: 'From classic embrace to candid moments, discover the most stunning poses that bring out genuine emotion and connection.',
+    image: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=800&q=80',
+    date: '2026-01-10',
+    category: 'Tips & Guides',
+    tags: ['poses', 'couples', 'photography tips'],
+    readTime: '5 min read',
+    content: `Great couple photography is less about perfect poses and more about capturing authentic emotion. Here are my favorite approaches.\n\n## The Forehead Touch\n\nSimple, intimate, and universally flattering. Have the couple gently touch foreheads while closing their eyes. This creates a sense of quiet intimacy.\n\n## The Walk Together\n\nWalking hand in hand creates natural, relaxed images. It gives couples something to do with their bodies and often produces genuine smiles and laughter.\n\n## The Whisper\n\nHave one partner whisper something to the other. This almost always produces a genuine laugh or smile — and those candid reactions make for incredible photos.\n\n## The Dip\n\nA classic romantic pose. The partner dips the other back slightly while looking into their eyes. It's dramatic, cinematic, and always a crowd-pleaser.\n\n## Looking Away Together\n\nBoth partners looking in the same direction, perhaps at a sunset or view, creates a storytelling quality that draws viewers into the image.\n\n## The Key Takeaway\n\nThe best poses don't feel like poses. They feel like moments. Focus on creating genuine interactions and the magic will follow.`,
+  },
+  {
+    slug: 'why-invest-professional-photography',
+    title: 'Why Investing in Professional Photography Is Worth Every Penny',
+    excerpt: 'Understanding the true value of professional photography and why it should be a priority in your wedding or event budget.',
+    image: 'https://images.unsplash.com/photo-1554048612-b6a482bc67e5?w=800&q=80',
+    date: '2025-12-20',
+    category: 'Photography',
+    tags: ['investment', 'professional photography', 'value'],
+    readTime: '7 min read',
+    content: `In an age where everyone has a camera in their pocket, it's easy to question the value of hiring a professional photographer. But the truth is, professional photography is an investment in memories that will last a lifetime.\n\n## Expertise Matters\n\nProfessional photographers understand lighting, composition, and timing in ways that can't be replicated with a smartphone. They anticipate moments before they happen.\n\n## Equipment Makes a Difference\n\nProfessional-grade cameras, lenses, and lighting equipment capture detail, color, and depth that consumer devices simply cannot match.\n\n## Post-Processing Is an Art\n\nThe magic doesn't stop at the shutter click. Professional editing and color grading transform good photos into extraordinary works of art.\n\n## Peace of Mind\n\nKnowing that a skilled professional is documenting your special day allows you to be fully present and enjoy every moment.\n\n## Photos Are Forever\n\nFlowers will wilt, the cake will be eaten, the music will fade. But your photographs will remain, allowing you to relive the emotions of that day for decades to come.`,
+  },
+];
+
+export const INSTAGRAM_FEED = [
+  { src: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=400&q=80', alt: 'Instagram post 1' },
+  { src: 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=400&q=80', alt: 'Instagram post 2' },
+  { src: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&q=80', alt: 'Instagram post 3' },
+  { src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=400&q=80', alt: 'Instagram post 4' },
+  { src: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&q=80', alt: 'Instagram post 5' },
+  { src: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&q=80', alt: 'Instagram post 6' },
+];
+
+export const PRINT_PRODUCTS = [
+  {
+    id: 'canvas-print',
+    name: 'Canvas Print',
+    description: 'Museum-quality canvas prints with rich color and stunning detail. Gallery wrapped on 1.5" stretcher bars.',
+    sizes: [
+      { size: '16x20', price: 150 },
+      { size: '24x36', price: 250 },
+      { size: '30x40', price: 350 },
+    ],
+    image: 'https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=600&q=80',
+  },
+  {
+    id: 'photo-book',
+    name: 'Photo Book',
+    description: 'Handcrafted photo books with lay-flat pages, premium paper, and luxurious leather or linen covers.',
+    sizes: [
+      { size: '10x10 (20 pages)', price: 200 },
+      { size: '12x12 (30 pages)', price: 350 },
+      { size: '12x12 (50 pages)', price: 500 },
+    ],
+    image: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600&q=80',
+  },
+  {
+    id: 'framed-print',
+    name: 'Framed Print',
+    description: 'Premium framed prints with archival-quality paper, UV-protective glass, and handcrafted wooden frames.',
+    sizes: [
+      { size: '11x14', price: 180 },
+      { size: '16x20', price: 280 },
+      { size: '24x36', price: 420 },
+    ],
+    image: 'https://images.unsplash.com/photo-1513519245088-0e12902e35ca?w=600&q=80',
+  },
+  {
+    id: 'album',
+    name: 'Premium Album',
+    description: 'Heirloom-quality albums designed to be passed down through generations. Italian leather cover with gilt edging.',
+    sizes: [
+      { size: '10x10 (20 spreads)', price: 400 },
+      { size: '12x12 (30 spreads)', price: 600 },
+      { size: '14x14 (40 spreads)', price: 900 },
+    ],
+    image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&q=80',
+  },
+];
