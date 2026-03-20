@@ -9,9 +9,11 @@ import {
   Plus,
   Minus,
   X,
-  ArrowUpRight,
   ArrowRight,
   Check,
+  CreditCard,
+  Loader2,
+  Truck,
 } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
 import SectionHeading from '@/components/SectionHeading';
@@ -25,9 +27,36 @@ interface CartItem {
   quantity: number;
 }
 
+interface ShippingAddress {
+  line1: string;
+  line2: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+}
+
 export default function PrintStorePage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutStep, setCheckoutStep] = useState<'cart' | 'shipping'>('cart');
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [customerInfo, setCustomerInfo] = useState({
+    name: '',
+    email: '',
+    phone: '',
+  });
+
+  const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
+    line1: '',
+    line2: '',
+    city: '',
+    state: '',
+    postalCode: '',
+    country: 'US',
+  });
 
   const addToCart = (
     productId: string,
@@ -71,8 +100,53 @@ export default function PrintStorePage() {
     );
   };
 
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const shipping = subtotal >= 200 ? 0 : 15;
+  const tax = Math.round(subtotal * 0.06);
+  const total = subtotal + shipping + tax;
   const itemCount = cart.reduce((s, i) => s + i.quantity, 0);
+
+  const handleCheckout = async () => {
+    if (!customerInfo.email || !customerInfo.name) {
+      setError('Please fill in your contact information.');
+      return;
+    }
+
+    if (!shippingAddress.line1 || !shippingAddress.city || !shippingAddress.state || !shippingAddress.postalCode) {
+      setError('Please fill in your shipping address.');
+      return;
+    }
+
+    setProcessing(true);
+    setError(null);
+
+    try {
+      const response = await fetch('/api/checkout/print-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: cart,
+          customerEmail: customerInfo.email,
+          customerName: customerInfo.name,
+          customerPhone: customerInfo.phone,
+          shippingAddress,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create checkout session');
+      }
+
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setProcessing(false);
+    }
+  };
 
   return (
     <>
@@ -117,7 +191,10 @@ export default function PrintStorePage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="fixed inset-0 z-40 bg-black/40"
-              onClick={() => setCartOpen(false)}
+              onClick={() => {
+                setCartOpen(false);
+                setCheckoutStep('cart');
+              }}
             />
             {/* Panel */}
             <motion.div
@@ -131,10 +208,13 @@ export default function PrintStorePage() {
                 {/* Cart Header */}
                 <div className="flex items-center justify-between mb-8">
                   <h3 className="font-serif text-2xl text-text-primary">
-                    Your Cart
+                    {checkoutStep === 'cart' ? 'Your Cart' : 'Checkout'}
                   </h3>
                   <button
-                    onClick={() => setCartOpen(false)}
+                    onClick={() => {
+                      setCartOpen(false);
+                      setCheckoutStep('cart');
+                    }}
                     className="w-9 h-9 rounded-full bg-bg-light flex items-center justify-center text-text-tertiary hover:text-text-primary transition-colors"
                   >
                     <X size={16} />
@@ -151,7 +231,7 @@ export default function PrintStorePage() {
                       Your cart is empty
                     </p>
                   </div>
-                ) : (
+                ) : checkoutStep === 'cart' ? (
                   <>
                     {/* Cart Items */}
                     <div className="space-y-4 mb-8">
@@ -208,34 +288,184 @@ export default function PrintStorePage() {
                       ))}
                     </div>
 
-                    {/* Total */}
-                    <div className="border-t border-border pt-5 mb-6">
-                      <div className="flex justify-between items-center">
-                        <span className="text-text-secondary text-sm">
-                          Total
+                    {/* Totals */}
+                    <div className="border-t border-border pt-5 mb-6 space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-text-tertiary">Subtotal</span>
+                        <span className="text-text-primary">${subtotal.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-text-tertiary">
+                          Shipping {subtotal >= 200 && <span className="text-green-600">(Free!)</span>}
                         </span>
-                        <span className="text-2xl font-serif text-text-primary">
+                        <span className="text-text-primary">${shipping.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-text-tertiary">Tax (6%)</span>
+                        <span className="text-text-primary">${tax.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between pt-2 border-t border-border">
+                        <span className="text-text-secondary text-sm font-medium">Total</span>
+                        <span className="text-xl font-serif text-text-primary">
                           ${total.toLocaleString()}
                         </span>
                       </div>
                     </div>
 
-                    {/* Checkout */}
+                    {/* Free shipping notice */}
+                    {subtotal < 200 && (
+                      <div className="bg-gold-bg rounded-xl p-3 mb-6 flex items-center gap-2">
+                        <Truck size={16} className="text-gold flex-shrink-0" />
+                        <p className="text-text-secondary text-xs">
+                          Add ${(200 - subtotal).toLocaleString()} more for free shipping
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Checkout Button */}
                     <button
-                      onClick={() =>
-                        alert(
-                          'Checkout coming soon! In production, this would use Stripe.'
-                        )
-                      }
+                      onClick={() => setCheckoutStep('shipping')}
                       className="btn-primary w-full py-4 text-sm"
                     >
-                      Checkout
-                      <ArrowUpRight size={14} />
+                      Continue to Checkout
+                      <ArrowRight size={14} />
                     </button>
+                  </>
+                ) : (
+                  <>
+                    {/* Shipping Form */}
+                    <div className="space-y-6">
+                      {/* Contact Info */}
+                      <div>
+                        <h4 className="text-text-primary font-medium text-sm mb-3">Contact Information</h4>
+                        <div className="space-y-3">
+                          <input
+                            type="text"
+                            placeholder="Full Name"
+                            value={customerInfo.name}
+                            onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
+                            className="input-apple text-sm"
+                          />
+                          <input
+                            type="email"
+                            placeholder="Email"
+                            value={customerInfo.email}
+                            onChange={(e) => setCustomerInfo({ ...customerInfo, email: e.target.value })}
+                            className="input-apple text-sm"
+                          />
+                          <input
+                            type="tel"
+                            placeholder="Phone (optional)"
+                            value={customerInfo.phone}
+                            onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
+                            className="input-apple text-sm"
+                          />
+                        </div>
+                      </div>
 
-                    <p className="text-text-tertiary text-xs text-center mt-4">
-                      Secure checkout powered by Stripe
-                    </p>
+                      {/* Shipping Address */}
+                      <div>
+                        <h4 className="text-text-primary font-medium text-sm mb-3">Shipping Address</h4>
+                        <div className="space-y-3">
+                          <input
+                            type="text"
+                            placeholder="Street Address"
+                            value={shippingAddress.line1}
+                            onChange={(e) => setShippingAddress({ ...shippingAddress, line1: e.target.value })}
+                            className="input-apple text-sm"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Apt, Suite, etc. (optional)"
+                            value={shippingAddress.line2}
+                            onChange={(e) => setShippingAddress({ ...shippingAddress, line2: e.target.value })}
+                            className="input-apple text-sm"
+                          />
+                          <div className="grid grid-cols-2 gap-3">
+                            <input
+                              type="text"
+                              placeholder="City"
+                              value={shippingAddress.city}
+                              onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
+                              className="input-apple text-sm"
+                            />
+                            <input
+                              type="text"
+                              placeholder="State"
+                              value={shippingAddress.state}
+                              onChange={(e) => setShippingAddress({ ...shippingAddress, state: e.target.value })}
+                              className="input-apple text-sm"
+                            />
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="ZIP Code"
+                            value={shippingAddress.postalCode}
+                            onChange={(e) => setShippingAddress({ ...shippingAddress, postalCode: e.target.value })}
+                            className="input-apple text-sm"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Order Summary */}
+                      <div className="bg-bg-light rounded-xl p-4">
+                        <div className="flex justify-between text-sm mb-2">
+                          <span className="text-text-tertiary">{itemCount} item(s)</span>
+                          <span className="text-text-primary">${subtotal.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between text-sm mb-2">
+                          <span className="text-text-tertiary">Shipping</span>
+                          <span className="text-text-primary">${shipping.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between text-sm mb-2">
+                          <span className="text-text-tertiary">Tax</span>
+                          <span className="text-text-primary">${tax.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between pt-2 border-t border-border">
+                          <span className="text-text-primary font-medium">Total</span>
+                          <span className="text-lg font-serif text-gold">${total.toLocaleString()}</span>
+                        </div>
+                      </div>
+
+                      {/* Error */}
+                      {error && (
+                        <div className="bg-red-50 border border-red-200 rounded-xl p-3">
+                          <p className="text-red-600 text-sm">{error}</p>
+                        </div>
+                      )}
+
+                      {/* Buttons */}
+                      <div className="space-y-3">
+                        <button
+                          onClick={handleCheckout}
+                          disabled={processing}
+                          className="btn-primary w-full py-4 text-sm disabled:opacity-50"
+                        >
+                          {processing ? (
+                            <>
+                              <Loader2 size={16} className="animate-spin" />
+                              Processing...
+                            </>
+                          ) : (
+                            <>
+                              <CreditCard size={16} />
+                              Pay ${total.toLocaleString()}
+                            </>
+                          )}
+                        </button>
+                        <button
+                          onClick={() => setCheckoutStep('cart')}
+                          disabled={processing}
+                          className="btn-secondary w-full py-3 text-sm"
+                        >
+                          Back to Cart
+                        </button>
+                      </div>
+
+                      <p className="text-text-tertiary text-xs text-center">
+                        Secure checkout powered by Stripe
+                      </p>
+                    </div>
                   </>
                 )}
               </div>

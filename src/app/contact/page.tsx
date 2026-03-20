@@ -11,9 +11,11 @@ import {
   Facebook,
   Youtube,
   CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
 import { SITE_CONFIG } from '@/lib/constants';
+import { submitInquiry, subscribeNewsletter } from '@/lib/actions';
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -24,17 +26,46 @@ export default function ContactPage() {
     message: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setError(null);
+
+    const formData = new FormData();
+    formData.set('name', form.name);
+    formData.set('email', form.email);
+    formData.set('phone', form.phone);
+    formData.set('subject', form.subject);
+    formData.set('message', form.message);
+
+    const result = await submitInquiry(formData);
+    if (result.error) {
+      setError(result.error);
+      setSubmitting(false);
+    } else {
+      setSubmitted(true);
+      setSubmitting(false);
+    }
   };
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setNewsletterSubmitted(true);
+    setNewsletterSubmitting(true);
+
+    const formData = new FormData();
+    formData.set('email', newsletterEmail);
+
+    const result = await subscribeNewsletter(formData);
+    if (!result.error) {
+      setNewsletterSubmitted(true);
+    }
+    setNewsletterSubmitting(false);
   };
 
   const contactInfo = [
@@ -85,7 +116,7 @@ export default function ContactPage() {
 
   return (
     <>
-      {/* ── Hero ── */}
+      {/* Hero */}
       <section className="bg-bg pt-40 pb-16 px-6">
         <div className="max-w-[980px] mx-auto text-center">
           <p className="text-gold text-[11px] tracking-[0.2em] uppercase font-medium mb-5">
@@ -101,7 +132,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* ── Contact Form + Info ── */}
+      {/* Contact Form + Info */}
       <section className="bg-bg-white py-24 px-6">
         <div className="max-w-[1200px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-14">
@@ -142,8 +173,13 @@ export default function ContactPage() {
                       Send a Message
                     </p>
 
+                    {error && (
+                      <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+                        <p className="text-red-700 text-sm">{error}</p>
+                      </div>
+                    )}
+
                     <form onSubmit={handleSubmit} className="space-y-5">
-                      {/* Name + Email */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div>
                           <label className="text-text-tertiary text-xs tracking-wider uppercase mb-2 block">
@@ -173,7 +209,6 @@ export default function ContactPage() {
                         </div>
                       </div>
 
-                      {/* Phone */}
                       <div>
                         <label className="text-text-tertiary text-xs tracking-wider uppercase mb-2 block">
                           Phone Number
@@ -187,7 +222,6 @@ export default function ContactPage() {
                         />
                       </div>
 
-                      {/* Subject */}
                       <div>
                         <label className="text-text-tertiary text-xs tracking-wider uppercase mb-2 block">
                           Subject <span className="text-gold">*</span>
@@ -209,7 +243,6 @@ export default function ContactPage() {
                         </select>
                       </div>
 
-                      {/* Message */}
                       <div>
                         <label className="text-text-tertiary text-xs tracking-wider uppercase mb-2 block">
                           Your Message <span className="text-gold">*</span>
@@ -224,12 +257,19 @@ export default function ContactPage() {
                         />
                       </div>
 
-                      {/* Submit */}
                       <button
                         type="submit"
-                        className="btn-primary w-full py-4 text-sm"
+                        disabled={submitting}
+                        className="btn-primary w-full py-4 text-sm disabled:opacity-50"
                       >
-                        Send Message
+                        {submitting ? (
+                          <>
+                            <Loader2 size={16} className="animate-spin" />
+                            Sending...
+                          </>
+                        ) : (
+                          'Send Message'
+                        )}
                       </button>
 
                       <p className="text-text-tertiary text-xs text-center">
@@ -265,7 +305,6 @@ export default function ContactPage() {
                 </ScrollReveal>
               ))}
 
-              {/* Social Media */}
               <ScrollReveal delay={0.35}>
                 <div className="card p-6">
                   <p className="text-text-tertiary text-xs tracking-[0.15em] uppercase mb-4">
@@ -292,7 +331,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* ── Newsletter ── */}
+      {/* Newsletter */}
       <section className="bg-bg-light py-24 px-6 text-center">
         <ScrollReveal>
           <div className="max-w-xl mx-auto">
@@ -329,8 +368,12 @@ export default function ContactPage() {
                   className="input-apple flex-1"
                   placeholder="Enter your email"
                 />
-                <button type="submit" className="btn-primary px-6 py-4 text-sm whitespace-nowrap">
-                  Subscribe
+                <button
+                  type="submit"
+                  disabled={newsletterSubmitting}
+                  className="btn-primary px-6 py-4 text-sm whitespace-nowrap disabled:opacity-50"
+                >
+                  {newsletterSubmitting ? 'Subscribing...' : 'Subscribe'}
                 </button>
               </form>
             )}
@@ -344,7 +387,7 @@ export default function ContactPage() {
         </ScrollReveal>
       </section>
 
-      {/* ── Map ── */}
+      {/* Map */}
       <section className="bg-bg-white px-6 py-24">
         <div className="max-w-[1200px] mx-auto">
           <ScrollReveal>

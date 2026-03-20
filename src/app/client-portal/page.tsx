@@ -1,82 +1,89 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Lock,
-  Eye,
-  EyeOff,
-  Download,
-  Heart,
-  Share2,
-  Grid,
-  LogOut,
   ArrowUpRight,
+  Images,
+  Calendar,
+  FolderOpen,
 } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
+import { createClient } from '@/lib/supabase/client';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyQuery = any;
+
+interface GallerySummary {
+  id: string;
+  title: string;
+  slug: string;
+  cover_image: string | null;
+  client_name: string;
+  event_date: string | null;
+  photo_count: number;
+  password: string | null;
+}
 
 export default function ClientPortalPage() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [activeTab, setActiveTab] = useState<'all' | 'favorites'>('all');
-  const [favorites, setFavorites] = useState<Set<number>>(new Set());
+  const [searching, setSearching] = useState(false);
+  const [galleries, setGalleries] = useState<GallerySummary[]>([]);
+  const [searched, setSearched] = useState(false);
 
-  const mockGallery = [
-    'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&q=80',
-    'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600&q=80',
-    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&q=80',
-    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&q=80',
-    'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=600&q=80',
-    'https://images.unsplash.com/photo-1529636798458-92182e662485?w=600&q=80',
-  ];
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearching(true);
+    setSearched(false);
 
-  const toggleFavorite = (index: number) => {
-    setFavorites((prev) => {
-      const next = new Set(prev);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
+    const supabase = createClient();
+    const { data } = await (supabase.from('galleries') as AnyQuery)
+      .select('id, title, slug, cover_image, client_name, event_date, photo_count, password')
+      .eq('client_email', email.toLowerCase().trim())
+      .in('status', ['published', 'delivered'])
+      .order('created_at', { ascending: false });
+
+    setGalleries(data || []);
+    setSearched(true);
+    setSearching(false);
   };
 
-  const displayedImages =
-    activeTab === 'favorites'
-      ? mockGallery.filter((_, i) => favorites.has(i))
-      : mockGallery;
+  return (
+    <>
+      {/* Hero */}
+      <section className="bg-bg pt-40 pb-16 px-6">
+        <div className="max-w-[980px] mx-auto text-center">
+          <ScrollReveal>
+            <p className="text-gold text-[11px] tracking-[0.2em] uppercase font-medium mb-5">
+              Client Portal
+            </p>
+            <h1 className="font-serif text-5xl md:text-7xl text-text-primary mb-4">
+              Your <span className="italic text-gold">Galleries</span>
+            </h1>
+            <p className="text-text-secondary text-base max-w-md mx-auto leading-relaxed">
+              Access your private photo galleries. Enter the email address used
+              for your session.
+            </p>
+          </ScrollReveal>
+        </div>
+      </section>
 
-  /* ── Login Screen ── */
-  if (!isLoggedIn) {
-    return (
-      <section className="min-h-screen flex items-center justify-center px-6 bg-bg pt-20">
-        <ScrollReveal>
-          <div className="max-w-md w-full">
-            {/* Header */}
-            <div className="text-center mb-10">
+      {/* Search Form */}
+      <section className="bg-bg-white py-16 px-6">
+        <div className="max-w-md mx-auto">
+          <ScrollReveal>
+            <div className="text-center mb-8">
               <div className="w-16 h-16 rounded-2xl bg-bg-light border border-border flex items-center justify-center mx-auto mb-6">
                 <Lock size={22} className="text-gold" />
               </div>
-              <h1 className="font-serif text-4xl text-text-primary mb-2">
-                Client <span className="italic text-gold">Portal</span>
-              </h1>
-              <p className="text-text-tertiary text-sm">
-                Access your private photo galleries and downloads.
-              </p>
             </div>
 
-            {/* Form */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setIsLoggedIn(true);
-              }}
-              className="space-y-5"
-            >
+            <form onSubmit={handleSearch} className="space-y-5">
               <div>
                 <label className="text-text-tertiary text-xs tracking-wider uppercase mb-2 block">
-                  Email
+                  Your Email Address
                 </label>
                 <input
                   type="email"
@@ -88,194 +95,129 @@ export default function ClientPortalPage() {
                 />
               </div>
 
-              <div>
-                <label className="text-text-tertiary text-xs tracking-wider uppercase mb-2 block">
-                  Gallery Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="input-apple pr-12"
-                    placeholder="Enter gallery password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary transition-colors"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
               <button
                 type="submit"
-                className="btn-primary w-full py-4 text-sm"
+                disabled={searching}
+                className="btn-primary w-full py-4 text-sm disabled:opacity-50"
               >
-                Access Gallery
+                {searching ? 'Searching...' : 'Find My Galleries'}
                 <ArrowUpRight size={14} />
               </button>
             </form>
 
-            <p className="text-text-tertiary text-xs text-center mt-6">
-              Your gallery password was sent via email after your session.
+            <p className="text-text-tertiary text-xs text-center mt-4">
+              Use the email address provided during your session booking.
             </p>
+          </ScrollReveal>
+        </div>
+      </section>
 
-            <div className="text-center mt-8">
-              <Link
-                href="/contact"
-                className="text-gold text-xs tracking-wider uppercase hover:underline"
-              >
-                Need help? Contact us
-              </Link>
-            </div>
+      {/* Results */}
+      {searched && (
+        <section className="bg-bg py-16 px-6 min-h-[30vh]">
+          <div className="max-w-[1000px] mx-auto">
+            <ScrollReveal>
+              {galleries.length === 0 ? (
+                <div className="text-center py-16">
+                  <FolderOpen size={40} className="text-text-tertiary mx-auto mb-4" />
+                  <h3 className="font-serif text-2xl text-text-primary mb-2">
+                    No Galleries Found
+                  </h3>
+                  <p className="text-text-secondary text-sm mb-6 max-w-sm mx-auto">
+                    We couldn&apos;t find any galleries for this email. If you believe this is
+                    an error, please contact us.
+                  </p>
+                  <Link
+                    href="/contact"
+                    className="btn-secondary inline-flex items-center gap-2 text-sm"
+                  >
+                    Contact Us <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <h2 className="font-serif text-2xl text-text-primary mb-6">
+                    Your Galleries ({galleries.length})
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {galleries.map((g) => (
+                      <Link
+                        key={g.id}
+                        href={`/gallery/${g.slug}`}
+                        className="group bg-white rounded-xl border border-border overflow-hidden hover:shadow-lg transition-all duration-300"
+                      >
+                        {/* Cover */}
+                        <div className="relative aspect-[16/10] bg-bg-light overflow-hidden">
+                          {g.cover_image ? (
+                            <Image
+                              src={g.cover_image}
+                              alt={g.title}
+                              fill
+                              className="object-cover transition-transform duration-700 group-hover:scale-105"
+                              sizes="(max-width: 768px) 100vw, 50vw"
+                            />
+                          ) : (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <Images size={40} className="text-text-tertiary" />
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        </div>
+
+                        {/* Info */}
+                        <div className="p-6">
+                          <h3 className="font-serif text-xl text-text-primary mb-1 group-hover:text-gold transition-colors">
+                            {g.title}
+                          </h3>
+                          <div className="flex items-center gap-4 text-text-tertiary text-xs mt-3">
+                            {g.event_date && (
+                              <span className="flex items-center gap-1.5">
+                                <Calendar size={12} />
+                                {new Date(g.event_date).toLocaleDateString('en-US', {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  year: 'numeric',
+                                })}
+                              </span>
+                            )}
+                            <span className="flex items-center gap-1.5">
+                              <Images size={12} />
+                              {g.photo_count} photos
+                            </span>
+                            {g.password && (
+                              <span className="flex items-center gap-1.5">
+                                <Lock size={12} />
+                                Password protected
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              )}
+            </ScrollReveal>
           </div>
-        </ScrollReveal>
-      </section>
-    );
-  }
+        </section>
+      )}
 
-  /* ── Gallery Dashboard ── */
-  return (
-    <>
-      {/* Header */}
-      <section className="bg-bg pt-32 pb-8 px-6">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div>
-              <p className="text-gold text-[11px] tracking-[0.2em] uppercase font-medium mb-2">
-                Welcome back
-              </p>
-              <h1 className="font-serif text-4xl md:text-5xl text-text-primary">
-                Your <span className="italic text-gold">Gallery</span>
-              </h1>
-            </div>
-            <div className="flex gap-2">
-              <button className="btn-secondary px-5 py-2.5 text-xs inline-flex items-center gap-2">
-                <Download size={14} /> Download All
-              </button>
-              <button className="btn-secondary px-5 py-2.5 text-xs inline-flex items-center gap-2">
-                <Share2 size={14} /> Share
-              </button>
-              <button
-                onClick={() => setIsLoggedIn(false)}
-                className="px-4 py-2.5 text-xs text-text-tertiary hover:text-text-primary inline-flex items-center gap-2 transition-colors"
-              >
-                <LogOut size={14} /> Sign Out
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Filter tabs */}
-      <div className="sticky top-[56px] z-30 bg-bg-white/80 backdrop-blur-xl border-b border-border">
-        <div className="max-w-[1400px] mx-auto px-6 py-3 flex gap-2">
-          <button
-            onClick={() => setActiveTab('all')}
-            className={`flex items-center gap-2 px-5 py-2 text-sm rounded-full transition-all duration-300 ${
-              activeTab === 'all'
-                ? 'bg-text-primary text-white font-medium'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <Grid size={12} /> All Photos
-          </button>
-          <button
-            onClick={() => setActiveTab('favorites')}
-            className={`flex items-center gap-2 px-5 py-2 text-sm rounded-full transition-all duration-300 ${
-              activeTab === 'favorites'
-                ? 'bg-text-primary text-white font-medium'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <Heart size={12} /> Favorites
-            {favorites.size > 0 && (
-              <span className="text-[10px] bg-gold text-white rounded-full w-5 h-5 flex items-center justify-center">
-                {favorites.size}
-              </span>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Gallery Grid */}
-      <section className="py-12 px-6 bg-bg min-h-[50vh]">
-        <div className="max-w-[1400px] mx-auto">
-          {displayedImages.length === 0 ? (
-            <div className="text-center py-24">
-              <Heart size={32} className="text-text-tertiary mx-auto mb-4" />
-              <p className="text-text-secondary text-sm">
-                No favorites yet. Click the heart icon on any photo to add it.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {displayedImages.map((src, i) => {
-                const realIndex = mockGallery.indexOf(src);
-                return (
-                  <ScrollReveal key={realIndex} delay={i * 0.05}>
-                    <div className="group relative aspect-square overflow-hidden rounded-xl cursor-pointer transition-all duration-500 hover:shadow-lg hover:scale-[1.02]">
-                      <Image
-                        src={src}
-                        alt={`Gallery photo ${realIndex + 1}`}
-                        fill
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                        sizes="(max-width: 768px) 50vw, 33vw"
-                      />
-                      {/* Hover overlay */}
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500" />
-
-                      {/* Action buttons */}
-                      <div className="absolute top-3 right-3 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleFavorite(realIndex);
-                          }}
-                          className={`w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center transition-colors ${
-                            favorites.has(realIndex)
-                              ? 'text-gold'
-                              : 'text-text-secondary hover:text-gold'
-                          }`}
-                        >
-                          <Heart
-                            size={14}
-                            fill={favorites.has(realIndex) ? 'currentColor' : 'none'}
-                          />
-                        </button>
-                        <button className="w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors">
-                          <Download size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  </ScrollReveal>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Info Bar */}
+      {/* Help Section */}
       <section className="bg-bg-light py-16 px-6">
         <ScrollReveal>
           <div className="max-w-2xl mx-auto text-center">
             <h2 className="font-serif text-2xl md:text-3xl text-text-primary mb-3">
-              Need More <span className="italic text-gold">Prints</span>?
+              Need <span className="italic text-gold">Help</span>?
             </h2>
             <p className="text-text-secondary text-sm mb-8 leading-relaxed">
-              Visit our print store to order museum-quality prints, albums, and
-              wall art from your gallery.
+              If you can&apos;t find your gallery or need assistance with downloads,
+              we&apos;re here to help.
             </p>
             <Link
-              href="/print-store"
+              href="/contact"
               className="btn-primary inline-flex items-center gap-2 text-sm"
             >
-              Browse Print Store
+              Contact Us
               <ArrowUpRight size={14} />
             </Link>
           </div>

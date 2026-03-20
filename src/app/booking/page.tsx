@@ -16,9 +16,12 @@ import {
   Mail,
   Phone,
   MapPin,
+  CreditCard,
+  Loader2,
 } from 'lucide-react';
 import ScrollReveal from '@/components/ScrollReveal';
 import { SERVICES, PACKAGES } from '@/lib/constants';
+import { submitBooking } from '@/lib/actions';
 
 /* Step definitions */
 const STEPS = [
@@ -59,6 +62,9 @@ export default function BookingPage() {
     notes: '',
   });
 
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const updateField = (field: string, value: string) =>
     setFormData((prev) => ({ ...prev, [field]: value }));
 
@@ -78,6 +84,62 @@ export default function BookingPage() {
 
   /* Find selected package for confirmation */
   const selectedPkg = PACKAGES.find((p) => p.name === formData.package);
+
+  const handlePayDeposit = async () => {
+    if (!selectedPkg) return;
+
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      // First create the booking in the database
+      const bookingResult = await submitBooking({
+        service: formData.service,
+        date: formData.date,
+        timeSlot: formData.timeSlot,
+        package: formData.package,
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        eventLocation: formData.eventLocation,
+        budget: formData.budget,
+        notes: formData.notes,
+      });
+
+      if (!bookingResult.success || !bookingResult.bookingId) {
+        throw new Error('Failed to create booking');
+      }
+
+      // Create Stripe checkout session
+      const response = await fetch('/api/checkout/booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: bookingResult.bookingId,
+          service: formData.service,
+          packageName: formData.package,
+          packagePrice: selectedPkg.price,
+          customerEmail: formData.email,
+          customerName: formData.name,
+          date: formData.date,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create checkout session');
+      }
+
+      // Redirect to Stripe Checkout
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setSubmitting(false);
+    }
+  };
 
   return (
     <>
@@ -99,7 +161,6 @@ export default function BookingPage() {
         </div>
       </section>
 
-      {/* Booking Form */}
       <section className="py-16 px-6 bg-bg">
         <div className="max-w-4xl mx-auto">
           {/* Progress Bar */}
@@ -501,30 +562,42 @@ export default function BookingPage() {
 
                     {/* Package price highlight */}
                     {selectedPkg && (
-                      <div className="mt-6 pt-6 border-t border-border flex items-center justify-between">
-                        <span className="text-text-tertiary text-sm">Package Total</span>
-                        <span className="font-serif text-3xl text-gold">
-                          ${selectedPkg.price.toLocaleString()}
-                        </span>
+                      <div className="mt-6 pt-6 border-t border-border">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-text-tertiary text-sm">Package Total</span>
+                          <span className="font-serif text-3xl text-gold">
+                            ${selectedPkg.price.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-text-tertiary text-sm">Deposit Due Today (20%)</span>
+                          <span className="font-semibold text-lg text-text-primary">
+                            ${Math.round(selectedPkg.price * 0.2).toLocaleString()}
+                          </span>
+                        </div>
                       </div>
                     )}
                   </div>
 
-                  {/* Deposit info */}
+                  {/* Error message */}
+                  {error && (
+                    <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+                      <p className="text-red-600 text-sm">{error}</p>
+                    </div>
+                  )}
+
+                  {/* Payment info */}
                   <div className="bg-gold-bg rounded-xl p-5 flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-gold-bg flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <DollarSign size={14} className="text-gold" />
+                    <div className="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <CreditCard size={14} className="text-gold" />
                     </div>
                     <div>
+                      <p className="text-text-primary font-medium text-sm mb-1">
+                        Secure Payment via Stripe
+                      </p>
                       <p className="text-text-secondary text-sm leading-relaxed">
-                        A <span className="text-text-primary font-medium">20% deposit</span>{' '}
-                        {selectedPkg && (
-                          <span className="text-gold font-medium">
-                            (${(selectedPkg.price * 0.2).toLocaleString()})
-                          </span>
-                        )}{' '}
-                        is required to secure your date. You will be redirected to our
-                        secure payment portal after confirmation.
+                        You&apos;ll be redirected to Stripe&apos;s secure payment page to complete your deposit.
+                        The remaining balance will be due before your event.
                       </p>
                     </div>
                   </div>
@@ -538,7 +611,8 @@ export default function BookingPage() {
             {step > 0 ? (
               <button
                 onClick={prevStep}
-                className="btn-secondary inline-flex items-center gap-2"
+                disabled={submitting}
+                className="btn-secondary inline-flex items-center gap-2 disabled:opacity-50"
               >
                 <ArrowLeft size={16} />
                 Back
@@ -563,15 +637,21 @@ export default function BookingPage() {
               </button>
             ) : (
               <button
-                onClick={() =>
-                  alert(
-                    'Booking submitted! In production, this would process payment via Stripe.',
-                  )
-                }
-                className="btn-primary inline-flex items-center gap-2"
+                onClick={handlePayDeposit}
+                disabled={submitting || !selectedPkg}
+                className="btn-primary inline-flex items-center gap-2 disabled:opacity-50"
               >
-                Pay Deposit & Confirm
-                <ArrowRight size={16} />
+                {submitting ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <CreditCard size={16} />
+                    Pay Deposit & Confirm
+                  </>
+                )}
               </button>
             )}
           </div>
